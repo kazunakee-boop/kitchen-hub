@@ -72,7 +72,7 @@ li.done .box{background:var(--acc)}
   <section id="home" class="panel on">
     <button class="tile" onclick="show('shop')"><span>🛒</span>Shopping list<small id="shopCount"></small></button>
     <button class="tile" onclick="show('recipes')"><span>📖</span>Recipes</button>
-    <button class="tile" onclick="location.href='https://open.spotify.com'"><span>🎧</span>Spotify<small id="nowPlaying">Opens the Spotify app</small></button>
+    <button class="tile" onclick="window.Hub?Hub.openSpotify():open('https://open.spotify.com','_blank')"><span>🎧</span>Spotify<small id="nowPlaying">Keeps playing while you use the hub</small></button>
     <button class="tile" onclick="show('timers')"><span>⏲️</span>Timers</button>
     <button class="tile" onclick="show('notes')"><span>📝</span>Notes</button>
     <button class="tile" onclick="show('convert')"><span>⚖️</span>Converter</button>
