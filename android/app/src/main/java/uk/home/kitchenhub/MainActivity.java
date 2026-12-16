@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.ValueCallback;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -25,10 +26,10 @@ public class MainActivity extends Activity {
       "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
   private WebView web, spot;
   private LinearLayout spotPage;
+  private ValueCallback<Uri[]> pick;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // kitchen screen stays on while the app is open
 
     // Main hub page
     web = new WebView(this);
@@ -38,6 +39,15 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(true);
     web.addJavascriptInterface(this, "Hub");
+    web.setBackgroundColor(Color.BLACK);
+    web.setWebChromeClient(new WebChromeClient() { // lets "Use a photo" open the gallery
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams fp) {
+        if (pick != null) pick.onReceiveValue(null);
+        pick = cb;
+        try { startActivityForResult(fp.createIntent(), 7); } catch (Exception e) { pick = null; return false; }
+        return true;
+      }
+    });
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
@@ -97,6 +107,18 @@ public class MainActivity extends Activity {
   private void showSpotify(boolean on) {
     if (on && spot.getUrl() == null) spot.loadUrl("https://open.spotify.com/");
     spotPage.setVisibility(on ? View.VISIBLE : View.GONE);
+  }
+
+  @Override protected void onActivityResult(int req, int res, Intent data) {
+    if (req == 7 && pick != null) { pick.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); pick = null; }
+    else super.onActivityResult(req, res, data);
+  }
+
+  @JavascriptInterface public void keepOn(boolean on) { // the "Screen on" button at the top
+    runOnUiThread(() -> {
+      if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+      else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    });
   }
 
   @JavascriptInterface public void openSpotify() { runOnUiThread(() -> showSpotify(true)); }

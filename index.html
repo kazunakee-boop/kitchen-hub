@@ -3,231 +3,254 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kitchen">
-<meta name="theme-color" content="#1f2a24">
 <title>Kitchen Hub</title>
 <style>
-:root{--bg:#f6f3ee;--card:#fff;--ink:#1f2a24;--mute:#6b746e;--acc:#2f7d5b;--warn:#c4492f;--line:#e4ded4}
+:root{--bg:#000;--card:rgba(28,30,29,.82);--ink:#f2f2f0;--mute:#9aa29d;--acc:#3fa877;--warn:#e0583a;--line:rgba(255,255,255,.14);--row:150px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom)}
-input,textarea{user-select:text;-webkit-user-select:text}
-button:active{transform:scale(.97);opacity:.85}
-html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:20px}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-size:19px;user-select:none;-webkit-user-select:none}
+body{background:var(--bg) center/cover fixed no-repeat}
+input,textarea,select{user-select:text;-webkit-user-select:text}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:16px;background:var(--acc);color:#fff;padding:14px 22px;font-weight:600;min-height:56px}
-button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button{cursor:pointer;border:0;border-radius:14px;background:var(--acc);color:#fff;padding:10px 18px;font-weight:600;min-height:50px}
+button:active{transform:scale(.97);opacity:.85}
+button.ghost{background:rgba(255,255,255,.08);border:2px solid var(--line)}
 button.danger{background:var(--warn)}
-input,textarea,select{width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;min-height:56px}
-textarea{min-height:140px;resize:vertical}
-header{display:flex;align-items:center;gap:20px;padding:16px 24px;background:var(--ink);color:#fff;flex-wrap:wrap}
-#clock{font-size:44px;font-weight:700;letter-spacing:1px}
-#date{color:#c9d3cc}
-#wx{margin-left:auto;font-size:22px;text-align:right}
-#bar{display:flex;gap:10px;flex-wrap:wrap;padding:0 24px;margin-top:12px}
-.chip{background:var(--warn);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:20px}
-.chip.ok{background:var(--acc)}
-main{padding:20px 24px 40px}
-#home{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-@media (orientation:portrait){#home{grid-template-columns:repeat(2,1fr)}}
-@media (orientation:landscape){.tile{min-height:calc((100vh - 220px)/2)}}
-.tile{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:24px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:26px}
-.tile span{font-size:64px;line-height:1}
-.tile small{color:var(--mute);font-size:18px;font-weight:400}
-.panel{display:none}
-.panel.on{display:block}
-.top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
-.top h2{margin:0;font-size:34px}
-.row{display:flex;gap:12px;margin:12px 0;align-items:center}
-.row>input,.row>select{flex:1}
+input,textarea,select{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:rgba(0,0,0,.35);min-height:50px}
+select option{color:#000}
+textarea{resize:none}
+/* top bar */
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgba(0,0,0,.55)}
+#clock{font-size:46px;font-weight:700;line-height:1}
+#date{color:var(--mute);font-size:17px}
+#wakeBtn{margin:0 auto;font-size:18px}
+#wakeBtn.on{background:var(--acc)}
+#wakeBtn.off{background:rgba(255,255,255,.08);border:2px solid var(--line)}
+#wx{font-size:22px;text-align:right;cursor:pointer}
+#gear{background:transparent;font-size:30px;padding:6px 10px}
+/* timer bar */
+#tbar{display:flex;position:sticky;top:0;z-index:5}
+#tbar:empty{display:none}
+.tb{flex:1;text-align:center;background:#1d4d37;border-right:2px solid #000;padding:6px 8px;cursor:pointer}
+.tb b{display:block;font-size:20px;font-weight:600;opacity:.9}
+.tb span{display:block;font-size:72px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.tbb{min-height:36px;padding:2px 12px;font-size:15px;background:rgba(255,255,255,.15);margin-left:6px}
+.tb.done{background:var(--warn);animation:fl 1s infinite}
+@keyframes fl{50%{opacity:.6}}
+main{padding:14px}
+/* widget grid */
+#home{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);grid-auto-rows:var(--row);gap:12px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;overflow:hidden;position:relative;backdrop-filter:blur(6px)}
+.w h3{margin:0 0 8px;font-size:22px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.w h3 small{margin-left:auto;color:var(--mute);font-weight:400;font-size:16px}
+.w .body{flex:1;overflow:auto;min-height:0}
+.w.big{align-items:center;justify-content:center;cursor:pointer;font-size:24px;font-weight:600;gap:6px}
+.w.big span{font-size:56px;line-height:1}
+.edit{display:none;position:absolute;inset:0;background:rgba(0,0,0,.78);flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:8px;border-radius:20px}
+.editing .edit{display:flex}
+.edit button{min-height:44px;padding:6px 12px;font-size:16px}
+.edit p{width:100%;text-align:center;margin:0;font-weight:700}
+/* lists */
 ul.list{list-style:none;padding:0;margin:0}
-ul.list li{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;display:flex;align-items:center;gap:14px;font-size:24px}
+ul.list li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:21px}
 ul.list li.done .t{text-decoration:line-through;color:var(--mute)}
 ul.list li .t{flex:1;cursor:pointer}
-.x{background:transparent;color:var(--mute);font-size:30px;padding:8px 16px;min-height:56px;min-width:56px}
-.box{width:52px;height:52px;border-radius:10px;border:3px solid var(--acc);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer}
-li.done .box{background:var(--acc)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px}
-.big{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
-.quick button{flex:1}
-.cook{font-size:28px;line-height:1.5}
-.cook ol li{margin:10px 0}
+.box{width:40px;height:40px;border-radius:10px;border:3px solid var(--acc);flex:none;display:flex;align-items:center;justify-content:center;color:transparent;cursor:pointer}
+li.done .box{background:var(--acc);color:#fff}
+.x{background:transparent;color:var(--mute);font-size:24px;padding:4px 10px;min-height:44px}
+.row{display:flex;gap:10px;margin:8px 0;align-items:center}
+.row>input,.row>select{flex:1}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.quick button{flex:1;min-width:70px}
 .mute{color:var(--mute)}
-@media (max-width:600px){html,body{font-size:18px}#clock{font-size:34px}.tile{min-height:140px}.tile span{font-size:48px}}
+/* full pages */
+.panel{display:none}
+.panel.on{display:block}
+#home.on{display:grid}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.top h2{margin:0;font-size:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cook{font-size:27px;line-height:1.5}
+.swatch{width:56px;height:56px;border-radius:50%;border:3px solid var(--line);padding:0;min-height:0}
+@media (max-width:700px){#home{grid-template-columns:1fr!important}.w{grid-column:auto!important}.tb span{font-size:48px}#clock{font-size:34px}}
 </style>
 </head>
 <body>
 <header>
   <div><div id="clock">--:--</div><div id="date"></div></div>
-  <div id="wx" onclick="show('weather')" style="cursor:pointer">⛅ Weather: tap to set up</div>
+  <button id="wakeBtn" onclick="setWake(!S.wake)">💡 Screen on</button>
+  <div id="wx" onclick="show('weather')">⛅ Set town</div>
+  <button id="gear" onclick="show('settings')" aria-label="Settings">⚙️</button>
 </header>
-<div id="bar"></div>
+<div id="tbar"></div>
 <main>
-  <!-- HOME -->
-  <section id="home" class="panel on">
-    <button class="tile" onclick="show('shop')"><span>🛒</span>Shopping list<small id="shopCount"></small></button>
-    <button class="tile" onclick="show('recipes')"><span>📖</span>Recipes</button>
-    <button class="tile" onclick="window.Hub?Hub.openSpotify():open('https://open.spotify.com','_blank')"><span>🎧</span>Spotify<small id="nowPlaying">Keeps playing while you use the hub</small></button>
-    <button class="tile" onclick="show('timers')"><span>⏲️</span>Timers</button>
-    <button class="tile" onclick="show('notes')"><span>📝</span>Notes</button>
-    <button class="tile" onclick="show('convert')"><span>⚖️</span>Converter</button>
-    <button class="tile" onclick="toggleWake()"><span>💡</span><b id="wakeLbl">Keep screen on</b><small>Stops the screen going dark</small></button>
-  </section>
+  <section id="home" class="panel on"></section>
 
-  <!-- SHOPPING -->
   <section id="shop" class="panel">
     <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>🛒 Shopping list</h2></div>
-    <div class="row"><input id="shopIn" placeholder="Add an item, e.g. milk" onkeydown="if(event.key==='Enter')addShop()"><button onclick="addShop()">Add</button></div>
+    <div class="row"><input id="shopIn" placeholder="Add an item, e.g. milk" onkeydown="if(event.key==='Enter')addShop(this)"><button onclick="addShop(shopIn)">Add</button></div>
     <ul class="list" id="shopList"></ul>
     <div class="row"><button class="ghost" onclick="clearDone()">Remove ticked items</button></div>
   </section>
 
-  <!-- RECIPES -->
   <section id="recipes" class="panel">
     <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>📖 Recipes</h2></div>
-    <div class="row"><button onclick="editRecipe()">＋ New recipe</button><input id="recSearch" placeholder="Search my recipes" oninput="drawRecipes()"></div>
+    <div class="row"><button onclick="editRecipe()">＋ New recipe</button><input id="recSearch" placeholder="Search my recipes" oninput="drawAll()"></div>
     <ul class="list" id="recList"></ul>
-    <p class="mute">Looking for ideas? <a href="https://www.bbcgoodfood.com/search?q=" target="_blank" id="webRec">Search recipes online</a></p>
   </section>
   <section id="recEdit" class="panel">
     <div class="top"><button class="ghost" onclick="show('recipes')">⬅ Back</button><h2>Recipe</h2></div>
     <p><input id="rTitle" placeholder="Name, e.g. Spaghetti bolognese"></p>
-    <p><textarea id="rIng" placeholder="Ingredients, one per line"></textarea></p>
-    <p><textarea id="rSteps" placeholder="Steps, one per line"></textarea></p>
+    <p><textarea id="rIng" style="min-height:160px" placeholder="Ingredients, one per line"></textarea></p>
+    <p><textarea id="rSteps" style="min-height:200px" placeholder="Steps, one per line"></textarea></p>
     <div class="row"><button onclick="saveRecipe()">Save</button><button class="danger" id="rDel" onclick="delRecipe()">Delete</button></div>
   </section>
   <section id="recCook" class="panel">
-    <div class="top"><button class="ghost" onclick="show('recipes')">⬅ Back</button><h2 id="cTitle"></h2></div>
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2 id="cTitle"></h2></div>
     <div class="row"><button onclick="ingToShop()">🛒 Add ingredients to shopping list</button><button class="ghost" onclick="editRecipe(curRec)">Edit</button></div>
     <div class="grid2 cook"><div class="card"><b>Ingredients</b><ul id="cIng"></ul></div><div class="card"><b>Steps</b><ol id="cSteps"></ol></div></div>
   </section>
 
-  <!-- MUSIC -->
-  <section id="music" class="panel">
-    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>🎵 Music &amp; radio</h2></div>
-    <div class="card"><div class="row"><b id="playing" style="flex:1">Nothing playing</b><button onclick="togglePlay()" id="playBtn">▶ Play</button></div>
-      <div class="row">🔈<input type="range" min="0" max="1" step="0.05" value="0.8" oninput="audio.volume=this.value" style="padding:0">🔊</div></div>
-    <h3>My stations</h3><ul class="list" id="favList"></ul>
-    <h3>Find a radio station</h3>
-    <div class="row"><input id="radIn" placeholder="Station name or style, e.g. BBC, jazz, Heart" onkeydown="if(event.key==='Enter')findRadio()"><button onclick="findRadio()">Search</button></div>
-    <ul class="list" id="radList"></ul>
-    <h3>Music apps</h3>
-    <div class="row quick"><button class="ghost" onclick="open('https://music.youtube.com','_blank')">YouTube Music</button><button class="ghost" onclick="open('https://open.spotify.com','_blank')">Spotify</button></div>
-  </section>
-
-  <!-- TIMERS -->
-  <section id="timers" class="panel">
-    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>⏲️ Timers</h2></div>
-    <div class="row quick"><button onclick="addTimer(1)">1 min</button><button onclick="addTimer(5)">5 min</button><button onclick="addTimer(10)">10 min</button><button onclick="addTimer(20)">20 min</button><button onclick="addTimer(45)">45 min</button></div>
-    <div class="row"><input id="tName" placeholder="Name (optional), e.g. Pasta"><input id="tMin" type="number" min="1" placeholder="Minutes" style="max-width:180px"><button onclick="addTimer(+tMin.value)">Start</button></div>
-    <div class="grid2" id="timerGrid"></div>
-  </section>
-
-  <!-- NOTES -->
   <section id="notes" class="panel">
     <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>📝 Notes</h2></div>
-    <textarea id="noteTxt" style="min-height:60vh;font-size:24px" placeholder="Messages for the family, meal plan for the week, phone numbers…" oninput="S.note=this.value;save()"></textarea>
+    <textarea id="noteBig" style="min-height:70vh;font-size:24px" oninput="setNote(this.value)"></textarea>
   </section>
 
-  <!-- WEATHER -->
   <section id="weather" class="panel">
     <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>⛅ Weather</h2></div>
     <div class="row"><input id="city" placeholder="Your town, e.g. London" onkeydown="if(event.key==='Enter')setCity()"><button onclick="setCity()">Set town</button></div>
     <div class="grid2" id="wxDays"></div>
   </section>
 
-  <!-- CONVERTER -->
-  <section id="convert" class="panel">
-    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>⚖️ Converter</h2></div>
-    <div class="row"><input id="cvIn" type="number" value="1" oninput="conv()"><select id="cvU" onchange="conv()">
-      <option value="cup">cups</option><option value="g">grams</option><option value="oz">ounces</option><option value="lb">pounds</option><option value="ml">ml</option><option value="tbsp">tablespoons</option><option value="tsp">teaspoons</option><option value="C">°C</option><option value="F">°F</option></select></div>
-    <div class="card big" id="cvOut" style="font-size:32px;text-align:left"></div>
-    <p class="mute">Cups to grams uses plain flour (1 cup ≈ 125 g). Sugar is about 200 g a cup, butter 227 g.</p>
+  <section id="settings" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>⚙️ Settings</h2></div>
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">Background</h3>
+        <div class="quick" id="swatches"></div>
+        <div class="row">Own colour <input type="color" id="bgPick" style="max-width:110px;padding:4px" oninput="S.bg=this.value;S.photo=null;save();applyLook()"></div>
+        <div class="row"><button onclick="photoIn.click()">🖼 Use a photo</button><button class="ghost" onclick="S.photo=null;save();applyLook()">Remove photo</button></div>
+        <input type="file" id="photoIn" accept="image/*" style="display:none" onchange="setPhoto(this.files[0])">
+        <div class="row">Tile see-through <input type="range" min="0.3" max="1" step="0.05" id="opPick" oninput="S.op=+this.value;save();applyLook()" style="padding:0"></div>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Layout</h3>
+        <div class="row">Sections across <select id="colPick" onchange="S.cols=+this.value;save();applyLook()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="row">Tile height <select id="rowPick" onchange="S.rowH=+this.value;save();applyLook()"><option value="110">Small</option><option value="150">Medium</option><option value="200">Large</option></select></div>
+        <div class="row"><button onclick="editLayout(true)">✏️ Move &amp; resize widgets</button></div>
+        <p class="mute">In move &amp; resize mode, each widget gets buttons to move it, change its width and height, or hide it.</p>
+        <div id="hiddenW"></div>
+      </div>
+    </div>
   </section>
 </main>
-<audio id="audio"></audio>
+<div id="doneEdit" style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9"><button onclick="editLayout(false)" style="font-size:22px;padding:14px 30px">✓ Done arranging</button></div>
 <script>
 const $=id=>document.getElementById(id);
-const S=Object.assign({shop:[],recipes:[],favs:[],note:'',city:null,timers:[]},JSON.parse(localStorage.getItem('kitchenHub')||'{}'));
-function save(){localStorage.setItem('kitchenHub',JSON.stringify(S))}
+const DEF_W=[{id:'timers',w:1,h:2},{id:'shop',w:1,h:2},{id:'notes',w:1,h:2},{id:'recipes',w:1,h:1},{id:'spotify',w:1,h:1},{id:'convert',w:1,h:1}];
+const S=Object.assign({shop:[],recipes:[],note:'',city:null,timers:[],bg:'#000000',photo:null,op:.82,cols:3,rowH:150,wake:true,widgets:DEF_W,hidden:[]},JSON.parse(localStorage.getItem('kitchenHub')||'{}'));
+S.widgets=S.widgets.filter(w=>WIDGETS_OK(w.id));
+function WIDGETS_OK(id){return ['timers','shop','notes','recipes','spotify','convert'].includes(id)}
+function save(){try{localStorage.setItem('kitchenHub',JSON.stringify(S))}catch(e){alert('Not enough space to save. Try a smaller photo.')}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function show(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));scrollTo(0,0);if(id==='weather')loadWx(true)}
+function show(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));scrollTo(0,0);if(id==='weather')loadWx(true);if(id==='notes')$('noteBig').value=S.note;if(id==='settings')drawSettings();drawAll()}
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
 
-/* Clock */
+/* Look */
+function applyLook(){const b=document.body.style;b.backgroundColor=S.bg;b.backgroundImage=S.photo?`url(${S.photo})`:'none';
+ const r=document.documentElement.style;r.setProperty('--cols',S.cols);r.setProperty('--row',S.rowH+'px');r.setProperty('--card',`rgba(28,30,29,${S.op})`)}
+const SW=['#000000','#1b2a22','#14213d','#3a1f2b','#2b2b2b','#5a3e2b'];
+function drawSettings(){$('swatches').innerHTML=SW.map(c=>`<button class="swatch" style="background:${c}" onclick="S.bg='${c}';S.photo=null;save();applyLook()"></button>`).join('');
+ $('bgPick').value=S.bg;$('opPick').value=S.op;$('colPick').value=S.cols;$('rowPick').value=S.rowH;
+ const NM={timers:'⏲️ Timers',shop:'🛒 Shopping list',notes:'📝 Notes',recipes:'📖 Recipes',spotify:'🎧 Spotify',convert:'⚖️ Converter'};
+ $('hiddenW').innerHTML=S.hidden.length?'<b>Hidden widgets</b>'+S.hidden.map(id=>`<div class="row">${NM[id]}<button onclick="unhide('${id}')">Show</button></div>`).join(''):''}
+function unhide(id){S.hidden=S.hidden.filter(x=>x!==id);S.widgets.push({id,w:1,h:1});save();drawSettings();drawAll()}
+function setPhoto(f){if(!f)return;const img=new Image();img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.photo=c.toDataURL('image/jpeg',.8);save();applyLook()};img.src=URL.createObjectURL(f)}
+
+/* Clock + screen on */
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});drawTimers()}
-setInterval(tick,1000);
+let wl=null;
+async function setWake(on){S.wake=on;save();$('wakeBtn').className=on?'on':'off';$('wakeBtn').textContent=on?'💡 Screen stays on':'💡 Screen can sleep';
+ if(window.Hub&&Hub.keepOn){Hub.keepOn(on);return}
+ try{if(on&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl){await wl.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.wake&&!wl)setWake(true)});
+
+/* Widgets on the home screen */
+let editing=false;
+function wBody(id){
+ if(id==='spotify')return {big:true,html:`<span>🎧</span>Spotify<small class="mute" style="font-size:15px;font-weight:400">Plays inside the app</small>`,click:"window.Hub?Hub.openSpotify():open('https://open.spotify.com','_blank')"};
+ if(id==='shop'){const n=S.shop.filter(x=>!x.d).length;return {t:'🛒 Shopping list',open:'shop',sub:n?n+' to buy':'',html:`<div class="row" style="margin-top:0"><input placeholder="Add item" onkeydown="if(event.key==='Enter')addShop(this)"><button onclick="addShop(this.previousElementSibling)">＋</button></div><ul class="list">${shopItems()}</ul>`}}
+ if(id==='notes')return {t:'📝 Notes',open:'notes',html:`<textarea style="height:100%;border:0;background:transparent;padding:0;font-size:21px" placeholder="Messages, meal plan, phone numbers…" oninput="setNote(this.value)">${esc(S.note)}</textarea>`};
+ if(id==='recipes')return {t:'📖 Recipes',open:'recipes',sub:S.recipes.length||'',html:`<ul class="list">${S.recipes.map((r,i)=>`<li><div class="t" onclick="cook(${i})">${esc(r.title)}</div></li>`).join('')||'<p class="mute">Tap the title to add recipes.</p>'}</ul>`};
+ if(id==='timers')return {t:'⏲️ Timers',html:`<div class="quick">${[1,5,10,15,20,30,45,60].map(m=>`<button onclick="addTimer(${m})">${m}m</button>`).join('')}</div><div class="row"><input id="tName" placeholder="Name e.g. Pasta"><input id="tMin" type="number" min="1" placeholder="Min" style="max-width:90px"><button onclick="addTimer(+tMin.value)">Start</button></div>`};
+ if(id==='convert')return {t:'⚖️ Converter',html:`<div class="row" style="margin-top:0"><input id="cvIn" type="number" value="${cv.v}" oninput="cv.v=this.value;conv()" style="max-width:110px"><select id="cvU" onchange="cv.u=this.value;conv()">${['cup','g','oz','lb','ml','tbsp','tsp','C','F'].map(u=>`<option ${u===cv.u?'selected':''} value="${u}">${{cup:'cups',C:'°C',F:'°F',tbsp:'tbsp',tsp:'tsp'}[u]||u}</option>`).join('')}</select></div><div id="cvOut" style="font-size:20px"></div>`};
+}
+function drawHome(){if(!$('home').classList.contains('on'))return;const h=$('home');const focus=document.activeElement&&h.contains(document.activeElement);if(focus)return;
+ h.classList.toggle('editing',editing);
+ h.innerHTML=S.widgets.map((w,i)=>{const b=wBody(w.id);const st=`grid-column:span ${Math.min(w.w,S.cols)};grid-row:span ${w.h}`;
+  const ed=`<div class="edit"><p>${b.t||'🎧 Spotify'}</p><button class="ghost" onclick="mv(${i},-1)">◀ Move</button><button class="ghost" onclick="mv(${i},1)">Move ▶</button><button class="ghost" onclick="sz(${i},'w',-1)">Narrower</button><button class="ghost" onclick="sz(${i},'w',1)">Wider</button><button class="ghost" onclick="sz(${i},'h',-1)">Shorter</button><button class="ghost" onclick="sz(${i},'h',1)">Taller</button><button class="danger" onclick="hideW(${i})">Hide</button></div>`;
+  if(b.big)return `<div class="w big" style="${st}" onclick="${editing?'':b.click}">${b.html}${ed}</div>`;
+  return `<div class="w" style="${st}"><h3 ${b.open?`onclick="show('${b.open}')"`:''}>${b.t}<small>${b.sub??''}${b.open?' ›':''}</small></h3><div class="body">${b.html}</div>${ed}</div>`}).join('');
+ if(S.widgets.some(w=>w.id==='convert'))conv()}
+function mv(i,d){const j=i+d;if(j<0||j>=S.widgets.length)return;[S.widgets[i],S.widgets[j]]=[S.widgets[j],S.widgets[i]];save();drawHome()}
+function sz(i,k,d){const w=S.widgets[i];w[k]=Math.max(1,Math.min(k==='w'?S.cols:5,w[k]+d));save();drawHome()}
+function hideW(i){S.hidden.push(S.widgets[i].id);S.widgets.splice(i,1);save();drawHome()}
+function editLayout(on){editing=on;$('doneEdit').style.display=on?'block':'none';show('home')}
 
 /* Shopping */
-function addShop(t){t=(t??$('shopIn').value).trim();if(!t)return;S.shop.push({t,d:false});$('shopIn').value='';save();drawShop()}
-function drawShop(){$('shopList').innerHTML=S.shop.map((x,i)=>`<li class="${x.d?'done':''}"><div class="box" onclick="tg(${i})">✓</div><div class="t" onclick="tg(${i})">${esc(x.t)}</div><button class="x" onclick="S.shop.splice(${i},1);save();drawShop()">✕</button></li>`).join('')||'<p class="mute">The list is empty.</p>';const n=S.shop.filter(x=>!x.d).length;$('shopCount').textContent=n?n+' to buy':''}
-function tg(i){S.shop[i].d=!S.shop[i].d;save();drawShop()}
-function clearDone(){S.shop=S.shop.filter(x=>!x.d);save();drawShop()}
+function shopItems(){return S.shop.map((x,i)=>`<li class="${x.d?'done':''}"><div class="box" onclick="tg(${i})">✓</div><div class="t" onclick="tg(${i})">${esc(x.t)}</div><button class="x" onclick="S.shop.splice(${i},1);save();drawAll()">✕</button></li>`).join('')||'<p class="mute">The list is empty.</p>'}
+function addShop(inp){const t=inp.value.trim();if(!t)return;S.shop.push({t,d:false});inp.value='';save();inp.blur();drawAll()}
+function tg(i){S.shop[i].d=!S.shop[i].d;save();drawAll()}
+function clearDone(){S.shop=S.shop.filter(x=>!x.d);save();drawAll()}
+function setNote(v){S.note=v;save()}
 
 /* Recipes */
 let curRec=null;
-function drawRecipes(){const q=$('recSearch').value.toLowerCase();$('webRec').href='https://www.bbcgoodfood.com/search?q='+encodeURIComponent(q);
- $('recList').innerHTML=S.recipes.map((r,i)=>[r,i]).filter(([r])=>r.title.toLowerCase().includes(q)).map(([r,i])=>`<li><div class="t" onclick="cook(${i})">${esc(r.title)}</div></li>`).join('')||'<p class="mute">No recipes yet. Tap “New recipe” to add one.</p>'}
 function editRecipe(i=null){curRec=i;const r=i==null?{title:'',ing:'',steps:''}:S.recipes[i];$('rTitle').value=r.title;$('rIng').value=r.ing;$('rSteps').value=r.steps;$('rDel').style.display=i==null?'none':'';show('recEdit')}
-function saveRecipe(){const r={title:$('rTitle').value.trim()||'Untitled',ing:$('rIng').value,steps:$('rSteps').value};if(curRec==null)S.recipes.push(r);else S.recipes[curRec]=r;S.recipes.sort((a,b)=>a.title.localeCompare(b.title));save();drawRecipes();show('recipes')}
-function delRecipe(){if(curRec!=null){S.recipes.splice(curRec,1);save();drawRecipes()}show('recipes')}
-const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+function saveRecipe(){const r={title:$('rTitle').value.trim()||'Untitled',ing:$('rIng').value,steps:$('rSteps').value};if(curRec==null)S.recipes.push(r);else S.recipes[curRec]=r;S.recipes.sort((a,b)=>a.title.localeCompare(b.title));save();show('recipes')}
+function delRecipe(){if(curRec!=null)S.recipes.splice(curRec,1);save();show('recipes')}
 function cook(i){curRec=i;const r=S.recipes[i];$('cTitle').textContent=r.title;$('cIng').innerHTML=lines(r.ing).map(x=>'<li>'+esc(x)+'</li>').join('');$('cSteps').innerHTML=lines(r.steps).map(x=>'<li>'+esc(x)+'</li>').join('');show('recCook')}
-function ingToShop(){lines(S.recipes[curRec].ing).forEach(x=>S.shop.push({t:x,d:false}));save();drawShop();show('shop')}
+function ingToShop(){lines(S.recipes[curRec].ing).forEach(x=>S.shop.push({t:x,d:false}));save();show('shop')}
 
-/* Music: free Radio Browser directory */
-const audio=$('audio');let cur=null;
-function play(st){cur=st;audio.src=st.url;audio.play().catch(()=>{$('playing').textContent='Could not play '+st.name+'. Try another station.'});$('playing').textContent='▶ '+st.name;$('nowPlaying').textContent=st.name;$('playBtn').textContent='⏸ Pause'}
-function togglePlay(){if(!cur)return;if(audio.paused){audio.play();$('playBtn').textContent='⏸ Pause';$('nowPlaying').textContent=cur.name}else{audio.pause();$('playBtn').textContent='▶ Play';$('nowPlaying').textContent=''}}
-let found=[];
-async function findRadio(){const q=$('radIn').value.trim();if(!q)return;$('radList').innerHTML='<p class="mute">Searching…</p>';
- try{const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&order=clickcount&reverse=true&name='+encodeURIComponent(q));found=(await r.json()).map(s=>({name:s.name.trim(),url:s.url_resolved})).filter(s=>s.url.startsWith('https'));
-  if(!found.length){const r2=await fetch('https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&order=clickcount&reverse=true&tag='+encodeURIComponent(q.toLowerCase()));found=(await r2.json()).map(s=>({name:s.name.trim(),url:s.url_resolved})).filter(s=>s.url.startsWith('https'))}
-  $('radList').innerHTML=found.map((s,i)=>`<li><div class="t" onclick="play(found[${i}])">▶ ${esc(s.name)}</div><button class="ghost" onclick="S.favs.push(found[${i}]);save();drawFavs()">☆ Save</button></li>`).join('')||'<p class="mute">Nothing found. Try another name.</p>'
- }catch(e){$('radList').innerHTML='<p class="mute">Could not search. Is the internet on?</p>'}}
-function drawFavs(){$('favList').innerHTML=S.favs.map((s,i)=>`<li><div class="t" onclick="play(S.favs[${i}])">▶ ${esc(s.name)}</div><button class="x" onclick="S.favs.splice(${i},1);save();drawFavs()">✕</button></li>`).join('')||'<p class="mute">Search below and tap ☆ Save to keep a station here.</p>'}
+function drawAll(){$('shopList').innerHTML=shopItems();const q=$('recSearch').value.toLowerCase();
+ $('recList').innerHTML=S.recipes.map((r,i)=>[r,i]).filter(([r])=>r.title.toLowerCase().includes(q)).map(([r,i])=>`<li><div class="t" onclick="cook(${i})">${esc(r.title)}</div></li>`).join('')||'<p class="mute">No recipes yet. Tap “New recipe”.</p>';
+ drawHome()}
 
-/* Timers (kept even if the page is reloaded) */
+/* Timers: full-width bar at the top */
 let actx;
 function beep(){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.4,actx.currentTime);o.start();o.stop(actx.currentTime+.4)}catch(e){}}
-function addTimer(m){if(!m||m<=0)return;actx=actx||new AudioContext();S.timers.push({n:$('tName').value.trim()||m+' min',end:Date.now()+m*60000});$('tName').value='';$('tMin').value='';save();drawTimers()}
-const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-let ringing=false;
-function drawTimers(){const now=Date.now();ringing=false;
- $('timerGrid').innerHTML=S.timers.map((t,i)=>{const left=t.end-now;if(left<=0)ringing=true;return `<div class="card" style="${left<=0?'border-color:var(--warn)':''}"><b>${esc(t.n)}</b><div class="big" style="${left<=0?'color:var(--warn)':''}">${left<=0?'DONE!':fmt(left)}</div><div class="row"><button class="ghost" onclick="S.timers[${i}].end+=60000;save()">+1 min</button><button class="${left<=0?'danger':'ghost'}" onclick="S.timers.splice(${i},1);save();drawTimers()">${left<=0?'Stop':'Cancel'}</button></div></div>`}).join('')||'<p class="mute">Tap a button above to start a timer. You can run several at once.</p>';
- $('bar').innerHTML=S.timers.map(t=>{const l=t.end-now;return `<span class="chip ${l>0?'ok':''}" onclick="show('timers')">⏲ ${esc(t.n)} ${l>0?fmt(l):'DONE!'}</span>`}).join('');
- if(ringing&&now%2000<1000)beep()}
+function addTimer(m){if(!m||m<=0)return;try{actx=actx||new AudioContext()}catch(e){}const n=$('tName');S.timers.push({n:(n&&n.value.trim())||m+' min',end:Date.now()+m*60000});if(n){n.value='';$('tMin').value=''}save();drawTimers()}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+let tkey='';
+function drawTimers(){const now=Date.now();let ring=false;
+ const key=S.timers.map(t=>t.n+t.end+(t.end<=now)).join('|');if(key===tkey){[...$('tbar').querySelectorAll('.tb span')].forEach((e,i)=>{const l=S.timers[i].end-now;if(l>0)e.textContent=fmt(l)});if(S.timers.some(t=>t.end<=now)&&now%2000<1000)beep();return}tkey=key;
+ $('tbar').innerHTML=S.timers.map((t,i)=>{const l=t.end-now;if(l<=0)ring=true;return l<=0?`<div class="tb done" onclick="stopT(${i})"><b>${esc(t.n)} · tap to stop</b><span>DONE!</span></div>`:`<div class="tb"><b>${esc(t.n)} <button class="tbb" onclick="plusT(${i})">+1 min</button> <button class="tbb" onclick="stopT(${i})">✕ Cancel</button></b><span>${fmt(l)}</span></div>`}).join('');
+ if(ring&&now%2000<1000)beep()}
+function stopT(i){S.timers.splice(i,1);save();drawTimers()}
+function plusT(i){S.timers[i].end+=60000;save();drawTimers()}
 
-/* Weather: free Open-Meteo service, no account needed */
-const WX={0:'☀️ Clear',1:'🌤 Mostly clear',2:'⛅ Partly cloudy',3:'☁️ Cloudy',45:'🌫 Fog',48:'🌫 Fog',51:'🌦 Drizzle',53:'🌦 Drizzle',55:'🌦 Drizzle',61:'🌧 Rain',63:'🌧 Rain',65:'🌧 Heavy rain',71:'🌨 Snow',73:'🌨 Snow',75:'❄️ Heavy snow',80:'🌦 Showers',81:'🌧 Showers',82:'⛈ Heavy showers',95:'⛈ Thunder',96:'⛈ Thunder',99:'⛈ Thunder'};
-async function setCity(){const q=$('city').value.trim();if(!q)return;try{const r=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).json();if(!r.results)return alertWx('Town not found. Check the spelling.');const c=r.results[0];S.city={name:c.name,lat:c.latitude,lon:c.longitude};save();loadWx(true)}catch(e){alertWx('Could not reach the weather service.')}}
-function alertWx(m){$('wxDays').innerHTML='<p class="mute">'+m+'</p>'}
+/* Weather (Open-Meteo, free) */
+const WX={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌦',61:'🌧',63:'🌧',65:'🌧',71:'🌨',73:'🌨',75:'❄️',80:'🌦',81:'🌧',82:'⛈',95:'⛈',96:'⛈',99:'⛈'};
+async function setCity(){const q=$('city').value.trim();if(!q)return;try{const r=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).json();if(!r.results){$('wxDays').innerHTML='<p class="mute">Town not found.</p>';return}const c=r.results[0];S.city={name:c.name,lat:c.latitude,lon:c.longitude};save();loadWx(true)}catch(e){$('wxDays').innerHTML='<p class="mute">Could not reach the weather service.</p>'}}
 async function loadWx(full){if(!S.city)return;$('city').value=S.city.name;try{const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${S.city.lat}&longitude=${S.city.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`)).json();
- $('wx').innerHTML=`<b>${Math.round(w.current.temperature_2m)}°</b> ${WX[w.current.weather_code]||''}<br><small>${esc(S.city.name)} · tap for forecast</small>`;
- if(full)$('wxDays').innerHTML=w.daily.time.map((d,i)=>`<div class="card"><b>${i?new Date(d).toLocaleDateString([], {weekday:'long'}):'Today'}</b><div style="font-size:30px">${WX[w.daily.weather_code[i]]||''}</div><div style="font-size:26px">${Math.round(w.daily.temperature_2m_max[i])}° / ${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="mute">Rain chance ${w.daily.precipitation_probability_max[i]??0}%</div></div>`).join('')}catch(e){}}
+ $('wx').innerHTML=`<span style="font-size:34px">${WX[w.current.weather_code]||''} <b>${Math.round(w.current.temperature_2m)}°</b></span><br><small class="mute">${esc(S.city.name)}</small>`;
+ if(full)$('wxDays').innerHTML=w.daily.time.map((d,i)=>`<div class="card"><b>${i?new Date(d).toLocaleDateString([], {weekday:'long'}):'Today'}</b><div style="font-size:40px">${WX[w.daily.weather_code[i]]||''}</div><div style="font-size:26px">${Math.round(w.daily.temperature_2m_max[i])}° / ${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="mute">Rain chance ${w.daily.precipitation_probability_max[i]??0}%</div></div>`).join('')}catch(e){}}
 setInterval(()=>loadWx(false),30*60000);
 
 /* Converter */
-function conv(){const v=+$('cvIn').value,u=$('cvU').value,o=[];const r=n=>Math.round(n*10)/10;
- if(u==='C')o.push(r(v*9/5+32)+' °F',gas(v)); else if(u==='F')o.push(r((v-32)*5/9)+' °C',gas((v-32)*5/9));
+const cv={v:1,u:'cup'};
+function conv(){const o=$('cvOut');if(!o)return;const v=+cv.v,u=cv.u,out=[],r=n=>Math.round(n*10)/10;
+ if(u==='C')out.push(r(v*9/5+32)+' °F',gas(v));else if(u==='F')out.push(r((v-32)*5/9)+' °C',gas((v-32)*5/9));
  else{const g={cup:125,g:1,oz:28.35,lb:453.6}[u],ml={cup:240,ml:1,tbsp:15,tsp:5}[u];
-  if(g)o.push(r(v*g)+' g',r(v*g/28.35)+' oz',r(v*g/453.6)+' lb',r(v*g/125)+' cups (flour)');
-  if(ml)o.push(r(v*ml)+' ml',r(v*ml/240)+' cups',r(v*ml/15)+' tbsp',r(v*ml/5)+' tsp')}
- $('cvOut').innerHTML=o.join('<br>')}
-function gas(c){const m=[[140,1],[150,2],[170,3],[180,4],[190,5],[200,6],[220,7],[230,8],[240,9]];let b=m[0];m.forEach(x=>{if(Math.abs(x[0]-c)<Math.abs(b[0]-c))b=x});return 'Gas mark '+b[1]}
+  if(g)out.push(r(v*g)+' g',r(v*g/28.35)+' oz');if(ml)out.push(r(v*ml)+' ml',r(v*ml/15)+' tbsp');if(u==='g')out.push(r(v/125)+' cups flour')}
+ o.innerHTML=out.join(' · ')}
+function gas(c){const m=[[140,1],[150,2],[170,3],[180,4],[190,5],[200,6],[220,7],[230,8],[240,9]];let b=m[0];m.forEach(x=>{if(Math.abs(x[0]-c)<Math.abs(b[0]-c))b=x});return 'Gas '+b[1]}
 
-/* Keep screen on */
-let wake=null,wantWake=false;
-async function getWake(){try{wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>{wake=null}}catch(e){wantWake=false;$('wakeLbl').textContent='Not supported here'}}
-async function toggleWake(){wantWake=!wantWake;if(wantWake)await getWake();else if(wake){await wake.release()}if($('wakeLbl').textContent!=='Not supported here')$('wakeLbl').textContent=wantWake?'Screen stays on ✓':'Keep screen on'}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantWake&&!wake)getWake()});
-
-$('noteTxt').value=S.note;drawShop();drawRecipes();drawFavs();conv();tick();loadWx(false);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+applyLook();setWake(S.wake);drawAll();tick();setInterval(tick,1000);loadWx(false);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
