@@ -64,7 +64,7 @@ li.done .box{background:var(--acc)}
 <body>
 <header>
   <div><div id="clock">--:--</div><div id="date"></div></div>
-  <div id="wx" onclick="show('weather')">Weather: tap to set up</div>
+  <div id="wx" onclick="show('weather')" style="cursor:pointer">⛅ Weather: tap to set up</div>
 </header>
 <div id="bar"></div>
 <main>
@@ -72,10 +72,9 @@ li.done .box{background:var(--acc)}
   <section id="home" class="panel on">
     <button class="tile" onclick="show('shop')"><span>🛒</span>Shopping list<small id="shopCount"></small></button>
     <button class="tile" onclick="show('recipes')"><span>📖</span>Recipes</button>
-    <button class="tile" onclick="show('music')"><span>🎵</span>Music &amp; radio<small id="nowPlaying"></small></button>
+    <button class="tile" onclick="location.href='https://open.spotify.com'"><span>🎧</span>Spotify<small id="nowPlaying">Opens the Spotify app</small></button>
     <button class="tile" onclick="show('timers')"><span>⏲️</span>Timers</button>
     <button class="tile" onclick="show('notes')"><span>📝</span>Notes</button>
-    <button class="tile" onclick="show('weather')"><span>⛅</span>Weather</button>
     <button class="tile" onclick="show('convert')"><span>⚖️</span>Converter</button>
     <button class="tile" onclick="toggleWake()"><span>💡</span><b id="wakeLbl">Keep screen on</b><small>Stops the screen going dark</small></button>
   </section>
@@ -208,7 +207,7 @@ const WX={0:'☀️ Clear',1:'🌤 Mostly clear',2:'⛅ Partly cloudy',3:'☁️
 async function setCity(){const q=$('city').value.trim();if(!q)return;try{const r=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).json();if(!r.results)return alertWx('Town not found. Check the spelling.');const c=r.results[0];S.city={name:c.name,lat:c.latitude,lon:c.longitude};save();loadWx(true)}catch(e){alertWx('Could not reach the weather service.')}}
 function alertWx(m){$('wxDays').innerHTML='<p class="mute">'+m+'</p>'}
 async function loadWx(full){if(!S.city)return;$('city').value=S.city.name;try{const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${S.city.lat}&longitude=${S.city.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`)).json();
- $('wx').innerHTML=`<b>${Math.round(w.current.temperature_2m)}°</b> ${WX[w.current.weather_code]||''}<br><small>${esc(S.city.name)}</small>`;
+ $('wx').innerHTML=`<b>${Math.round(w.current.temperature_2m)}°</b> ${WX[w.current.weather_code]||''}<br><small>${esc(S.city.name)} · tap for forecast</small>`;
  if(full)$('wxDays').innerHTML=w.daily.time.map((d,i)=>`<div class="card"><b>${i?new Date(d).toLocaleDateString([], {weekday:'long'}):'Today'}</b><div style="font-size:30px">${WX[w.daily.weather_code[i]]||''}</div><div style="font-size:26px">${Math.round(w.daily.temperature_2m_max[i])}° / ${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="mute">Rain chance ${w.daily.precipitation_probability_max[i]??0}%</div></div>`).join('')}catch(e){}}
 setInterval(()=>loadWx(false),30*60000);
 
