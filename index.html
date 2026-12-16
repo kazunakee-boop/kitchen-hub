@@ -176,7 +176,7 @@ function unhide(id){S.hidden=S.hidden.filter(x=>x!==id);S.widgets.push({id,w:1,h
 function setPhoto(f){if(!f)return;const img=new Image();img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.photo=c.toDataURL('image/jpeg',.8);save();applyLook()};img.src=URL.createObjectURL(f)}
 
 /* Clock + screen on */
-function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});drawTimers()}
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});drawTimers();placeSpot()}
 let wl=null;
 async function setWake(on){S.wake=on;save();$('wakeBtn').className=on?'on':'off';$('wakeBtn').textContent=on?'💡 Screen stays on':'💡 Screen can sleep';
  if(window.Hub&&Hub.keepOn){Hub.keepOn(on);return}
@@ -186,20 +186,20 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* Widgets on the home screen */
 let editing=false;
 function wBody(id){
- if(id==='spotify')return {big:true,html:`<span>🎧</span>Spotify<small class="mute" style="font-size:15px;font-weight:400">Plays inside the app</small>`,click:"window.Hub?Hub.openSpotify():open('https://open.spotify.com','_blank')"};
+ if(id==='spotify')return {big:true,html:`<span>🎧</span>Spotify<small class="mute" style="font-size:15px;font-weight:400">Tap to open the Spotify app</small>`,click:"window.Hub?Hub.openSpotify():open('https://open.spotify.com','_blank')"};
  if(id==='shop'){const n=S.shop.filter(x=>!x.d).length;return {t:'🛒 Shopping list',open:'shop',sub:n?n+' to buy':'',html:`<div class="row" style="margin-top:0"><input placeholder="Add item" onkeydown="if(event.key==='Enter')addShop(this)"><button onclick="addShop(this.previousElementSibling)">＋</button></div><ul class="list">${shopItems()}</ul>`}}
  if(id==='notes')return {t:'📝 Notes',open:'notes',html:`<textarea style="height:100%;border:0;background:transparent;padding:0;font-size:21px" placeholder="Messages, meal plan, phone numbers…" oninput="setNote(this.value)">${esc(S.note)}</textarea>`};
  if(id==='recipes')return {t:'📖 Recipes',open:'recipes',sub:S.recipes.length||'',html:`<ul class="list">${S.recipes.map((r,i)=>`<li><div class="t" onclick="cook(${i})">${esc(r.title)}</div></li>`).join('')||'<p class="mute">Tap the title to add recipes.</p>'}</ul>`};
  if(id==='timers')return {t:'⏲️ Timers',html:`<div class="quick">${[1,5,10,15,20,30,45,60].map(m=>`<button onclick="addTimer(${m})">${m}m</button>`).join('')}</div><div class="row"><input id="tName" placeholder="Name e.g. Pasta"><input id="tMin" type="number" min="1" placeholder="Min" style="max-width:90px"><button onclick="addTimer(+tMin.value)">Start</button></div>`};
  if(id==='convert')return {t:'⚖️ Converter',html:`<div class="row" style="margin-top:0"><input id="cvIn" type="number" value="${cv.v}" oninput="cv.v=this.value;conv()" style="max-width:110px"><select id="cvU" onchange="cv.u=this.value;conv()">${['cup','g','oz','lb','ml','tbsp','tsp','C','F'].map(u=>`<option ${u===cv.u?'selected':''} value="${u}">${{cup:'cups',C:'°C',F:'°F',tbsp:'tbsp',tsp:'tsp'}[u]||u}</option>`).join('')}</select></div><div id="cvOut" style="font-size:20px"></div>`};
 }
-function drawHome(){if(!$('home').classList.contains('on'))return;const h=$('home');const focus=document.activeElement&&h.contains(document.activeElement);if(focus)return;
+function drawHome(){if(!$('home').classList.contains('on'))return;const h=$('home');const a=document.activeElement;if(a&&h.contains(a)&&a.matches('input,textarea'))return;
  h.classList.toggle('editing',editing);
  h.innerHTML=S.widgets.map((w,i)=>{const b=wBody(w.id);const st=`grid-column:span ${Math.min(w.w,S.cols)};grid-row:span ${w.h}`;
   const ed=`<div class="hx" data-hide="${i}">✕</div><div class="rs" data-rs="${i}">⤡</div>`;
-  if(b.big)return `<div class="w big" data-i="${i}" style="${st}" onclick="${editing?'':b.click}">${b.html}${ed}</div>`;
-  return `<div class="w" data-i="${i}" style="${st}"><h3 ${b.open?`onclick="show('${b.open}')"`:''}>${b.t}<small>${b.sub??''}${b.open?' ›':''}</small></h3><div class="body">${b.html}</div>${ed}</div>`}).join('');
- if(S.widgets.some(w=>w.id==='convert'))conv()}
+  if(b.big)return `<div class="w big" data-i="${i}" data-id="${w.id}" style="${st}" onclick="${editing?'':b.click}">${b.html}${ed}</div>`;
+  return `<div class="w" data-i="${i}" data-id="${w.id}" style="${st}"><h3 ${b.open?`onclick="show('${b.open}')"`:''}>${b.t}<small>${b.sub??''}${b.open?' ›':''}</small></h3><div class="body">${b.html}</div>${ed}</div>`}).join('');
+ if(S.widgets.some(w=>w.id==='convert'))conv();placeSpot()}
 /* Tap and hold to arrange; drag to move; drag the corner to resize (like Android widgets) */
 const home=$('home');let hold=null,act=null;
 home.addEventListener('contextmenu',e=>e.preventDefault());
@@ -221,6 +221,11 @@ home.addEventListener('pointermove',e=>{
 const endP=()=>{if(hold){clearTimeout(hold.timer);hold=null}if(act){act=null;save();drawHome()}};
 home.addEventListener('pointerup',endP);home.addEventListener('pointercancel',endP);
 function mark(){const w=home.querySelector(`.w[data-i="${act.i}"]`);w&&w.classList.add('drag')}
+/* The real Spotify widget (from the installed app) sits on top of the Spotify tile */
+function placeSpot(){if(!window.Hub||!Hub.placeSpotify)return;const el=document.querySelector('#home.on:not(.editing) .w[data-id="spotify"]');
+ if(!el){Hub.placeSpotify(0,0,0,0);return}const r=el.getBoundingClientRect(),k=devicePixelRatio;
+ Hub.placeSpotify(Math.round(r.left*k),Math.round(r.top*k),Math.round(r.width*k),Math.round(r.height*k))}
+addEventListener('scroll',placeSpot,{passive:true});addEventListener('resize',placeSpot);
 function mv(i,d){const j=i+d;if(j<0||j>=S.widgets.length)return;[S.widgets[i],S.widgets[j]]=[S.widgets[j],S.widgets[i]];save();drawHome()}
 function sz(i,k,d){const w=S.widgets[i];w[k]=Math.max(1,Math.min(k==='w'?S.cols:5,w[k]+d));save();drawHome()}
 function hideW(i){S.hidden.push(S.widgets[i].id);S.widgets.splice(i,1);save();drawHome()}
