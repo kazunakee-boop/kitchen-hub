@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kitchen">
+<meta name="theme-color" content="#1f2a24">
+<title>Kitchen Hub</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1f2a24;--mute:#6b746e;--acc:#2f7d5b;--warn:#c4492f;--line:#e4ded4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom)}
+input,textarea{user-select:text;-webkit-user-select:text}
+button:active{transform:scale(.97);opacity:.85}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:20px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;background:var(--acc);color:#fff;padding:14px 22px;font-weight:600;min-height:56px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.danger{background:var(--warn)}
+input,textarea,select{width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;min-height:56px}
+textarea{min-height:140px;resize:vertical}
+header{display:flex;align-items:center;gap:20px;padding:16px 24px;background:var(--ink);color:#fff;flex-wrap:wrap}
+#clock{font-size:44px;font-weight:700;letter-spacing:1px}
+#date{color:#c9d3cc}
+#wx{margin-left:auto;font-size:22px;text-align:right}
+#bar{display:flex;gap:10px;flex-wrap:wrap;padding:0 24px;margin-top:12px}
+.chip{background:var(--warn);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:20px}
+.chip.ok{background:var(--acc)}
+main{padding:20px 24px 40px}
+#home{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media (orientation:portrait){#home{grid-template-columns:repeat(2,1fr)}}
+@media (orientation:landscape){.tile{min-height:calc((100vh - 220px)/2)}}
+.tile{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:24px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:26px}
+.tile span{font-size:64px;line-height:1}
+.tile small{color:var(--mute);font-size:18px;font-weight:400}
+.panel{display:none}
+.panel.on{display:block}
+.top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.top h2{margin:0;font-size:34px}
+.row{display:flex;gap:12px;margin:12px 0;align-items:center}
+.row>input,.row>select{flex:1}
+ul.list{list-style:none;padding:0;margin:0}
+ul.list li{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;display:flex;align-items:center;gap:14px;font-size:24px}
+ul.list li.done .t{text-decoration:line-through;color:var(--mute)}
+ul.list li .t{flex:1;cursor:pointer}
+.x{background:transparent;color:var(--mute);font-size:30px;padding:8px 16px;min-height:56px;min-width:56px}
+.box{width:52px;height:52px;border-radius:10px;border:3px solid var(--acc);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer}
+li.done .box{background:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px}
+.big{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.quick button{flex:1}
+.cook{font-size:28px;line-height:1.5}
+.cook ol li{margin:10px 0}
+.mute{color:var(--mute)}
+@media (max-width:600px){html,body{font-size:18px}#clock{font-size:34px}.tile{min-height:140px}.tile span{font-size:48px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div id="clock">--:--</div><div id="date"></div></div>
+  <div id="wx" onclick="show('weather')">Weather: tap to set up</div>
+</header>
+<div id="bar"></div>
+<main>
+  <!-- HOME -->
+  <section id="home" class="panel on">
+    <button class="tile" onclick="show('shop')"><span>🛒</span>Shopping list<small id="shopCount"></small></button>
+    <button class="tile" onclick="show('recipes')"><span>📖</span>Recipes</button>
+    <button class="tile" onclick="show('music')"><span>🎵</span>Music &amp; radio<small id="nowPlaying"></small></button>
+    <button class="tile" onclick="show('timers')"><span>⏲️</span>Timers</button>
+    <button class="tile" onclick="show('notes')"><span>📝</span>Notes</button>
+    <button class="tile" onclick="show('weather')"><span>⛅</span>Weather</button>
+    <button class="tile" onclick="show('convert')"><span>⚖️</span>Converter</button>
+    <button class="tile" onclick="toggleWake()"><span>💡</span><b id="wakeLbl">Keep screen on</b><small>Stops the screen going dark</small></button>
+  </section>
+
+  <!-- SHOPPING -->
+  <section id="shop" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>🛒 Shopping list</h2></div>
+    <div class="row"><input id="shopIn" placeholder="Add an item, e.g. milk" onkeydown="if(event.key==='Enter')addShop()"><button onclick="addShop()">Add</button></div>
+    <ul class="list" id="shopList"></ul>
+    <div class="row"><button class="ghost" onclick="clearDone()">Remove ticked items</button></div>
+  </section>
+
+  <!-- RECIPES -->
+  <section id="recipes" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>📖 Recipes</h2></div>
+    <div class="row"><button onclick="editRecipe()">＋ New recipe</button><input id="recSearch" placeholder="Search my recipes" oninput="drawRecipes()"></div>
+    <ul class="list" id="recList"></ul>
+    <p class="mute">Looking for ideas? <a href="https://www.bbcgoodfood.com/search?q=" target="_blank" id="webRec">Search recipes online</a></p>
+  </section>
+  <section id="recEdit" class="panel">
+    <div class="top"><button class="ghost" onclick="show('recipes')">⬅ Back</button><h2>Recipe</h2></div>
+    <p><input id="rTitle" placeholder="Name, e.g. Spaghetti bolognese"></p>
+    <p><textarea id="rIng" placeholder="Ingredients, one per line"></textarea></p>
+    <p><textarea id="rSteps" placeholder="Steps, one per line"></textarea></p>
+    <div class="row"><button onclick="saveRecipe()">Save</button><button class="danger" id="rDel" onclick="delRecipe()">Delete</button></div>
+  </section>
+  <section id="recCook" class="panel">
+    <div class="top"><button class="ghost" onclick="show('recipes')">⬅ Back</button><h2 id="cTitle"></h2></div>
+    <div class="row"><button onclick="ingToShop()">🛒 Add ingredients to shopping list</button><button class="ghost" onclick="editRecipe(curRec)">Edit</button></div>
+    <div class="grid2 cook"><div class="card"><b>Ingredients</b><ul id="cIng"></ul></div><div class="card"><b>Steps</b><ol id="cSteps"></ol></div></div>
+  </section>
+
+  <!-- MUSIC -->
+  <section id="music" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>🎵 Music &amp; radio</h2></div>
+    <div class="card"><div class="row"><b id="playing" style="flex:1">Nothing playing</b><button onclick="togglePlay()" id="playBtn">▶ Play</button></div>
+      <div class="row">🔈<input type="range" min="0" max="1" step="0.05" value="0.8" oninput="audio.volume=this.value" style="padding:0">🔊</div></div>
+    <h3>My stations</h3><ul class="list" id="favList"></ul>
+    <h3>Find a radio station</h3>
+    <div class="row"><input id="radIn" placeholder="Station name or style, e.g. BBC, jazz, Heart" onkeydown="if(event.key==='Enter')findRadio()"><button onclick="findRadio()">Search</button></div>
+    <ul class="list" id="radList"></ul>
+    <h3>Music apps</h3>
+    <div class="row quick"><button class="ghost" onclick="open('https://music.youtube.com','_blank')">YouTube Music</button><button class="ghost" onclick="open('https://open.spotify.com','_blank')">Spotify</button></div>
+  </section>
+
+  <!-- TIMERS -->
+  <section id="timers" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>⏲️ Timers</h2></div>
+    <div class="row quick"><button onclick="addTimer(1)">1 min</button><button onclick="addTimer(5)">5 min</button><button onclick="addTimer(10)">10 min</button><button onclick="addTimer(20)">20 min</button><button onclick="addTimer(45)">45 min</button></div>
+    <div class="row"><input id="tName" placeholder="Name (optional), e.g. Pasta"><input id="tMin" type="number" min="1" placeholder="Minutes" style="max-width:180px"><button onclick="addTimer(+tMin.value)">Start</button></div>
+    <div class="grid2" id="timerGrid"></div>
+  </section>
+
+  <!-- NOTES -->
+  <section id="notes" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>📝 Notes</h2></div>
+    <textarea id="noteTxt" style="min-height:60vh;font-size:24px" placeholder="Messages for the family, meal plan for the week, phone numbers…" oninput="S.note=this.value;save()"></textarea>
+  </section>
+
+  <!-- WEATHER -->
+  <section id="weather" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>⛅ Weather</h2></div>
+    <div class="row"><input id="city" placeholder="Your town, e.g. London" onkeydown="if(event.key==='Enter')setCity()"><button onclick="setCity()">Set town</button></div>
+    <div class="grid2" id="wxDays"></div>
+  </section>
+
+  <!-- CONVERTER -->
+  <section id="convert" class="panel">
+    <div class="top"><button class="ghost" onclick="show('home')">⬅ Back</button><h2>⚖️ Converter</h2></div>
+    <div class="row"><input id="cvIn" type="number" value="1" oninput="conv()"><select id="cvU" onchange="conv()">
+      <option value="cup">cups</option><option value="g">grams</option><option value="oz">ounces</option><option value="lb">pounds</option><option value="ml">ml</option><option value="tbsp">tablespoons</option><option value="tsp">teaspoons</option><option value="C">°C</option><option value="F">°F</option></select></div>
+    <div class="card big" id="cvOut" style="font-size:32px;text-align:left"></div>
+    <p class="mute">Cups to grams uses plain flour (1 cup ≈ 125 g). Sugar is about 200 g a cup, butter 227 g.</p>
+  </section>
+</main>
+<audio id="audio"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const S=Object.assign({shop:[],recipes:[],favs:[],note:'',city:null,timers:[]},JSON.parse(localStorage.getItem('kitchenHub')||'{}'));
+function save(){localStorage.setItem('kitchenHub',JSON.stringify(S))}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function show(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));scrollTo(0,0);if(id==='weather')loadWx(true)}
+
+/* Clock */
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});drawTimers()}
+setInterval(tick,1000);
+
+/* Shopping */
+function addShop(t){t=(t??$('shopIn').value).trim();if(!t)return;S.shop.push({t,d:false});$('shopIn').value='';save();drawShop()}
+function drawShop(){$('shopList').innerHTML=S.shop.map((x,i)=>`<li class="${x.d?'done':''}"><div class="box" onclick="tg(${i})">✓</div><div class="t" onclick="tg(${i})">${esc(x.t)}</div><button class="x" onclick="S.shop.splice(${i},1);save();drawShop()">✕</button></li>`).join('')||'<p class="mute">The list is empty.</p>';const n=S.shop.filter(x=>!x.d).length;$('shopCount').textContent=n?n+' to buy':''}
+function tg(i){S.shop[i].d=!S.shop[i].d;save();drawShop()}
+function clearDone(){S.shop=S.shop.filter(x=>!x.d);save();drawShop()}
+
+/* Recipes */
+let curRec=null;
+function drawRecipes(){const q=$('recSearch').value.toLowerCase();$('webRec').href='https://www.bbcgoodfood.com/search?q='+encodeURIComponent(q);
+ $('recList').innerHTML=S.recipes.map((r,i)=>[r,i]).filter(([r])=>r.title.toLowerCase().includes(q)).map(([r,i])=>`<li><div class="t" onclick="cook(${i})">${esc(r.title)}</div></li>`).join('')||'<p class="mute">No recipes yet. Tap “New recipe” to add one.</p>'}
+function editRecipe(i=null){curRec=i;const r=i==null?{title:'',ing:'',steps:''}:S.recipes[i];$('rTitle').value=r.title;$('rIng').value=r.ing;$('rSteps').value=r.steps;$('rDel').style.display=i==null?'none':'';show('recEdit')}
+function saveRecipe(){const r={title:$('rTitle').value.trim()||'Untitled',ing:$('rIng').value,steps:$('rSteps').value};if(curRec==null)S.recipes.push(r);else S.recipes[curRec]=r;S.recipes.sort((a,b)=>a.title.localeCompare(b.title));save();drawRecipes();show('recipes')}
+function delRecipe(){if(curRec!=null){S.recipes.splice(curRec,1);save();drawRecipes()}show('recipes')}
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+function cook(i){curRec=i;const r=S.recipes[i];$('cTitle').textContent=r.title;$('cIng').innerHTML=lines(r.ing).map(x=>'<li>'+esc(x)+'</li>').join('');$('cSteps').innerHTML=lines(r.steps).map(x=>'<li>'+esc(x)+'</li>').join('');show('recCook')}
+function ingToShop(){lines(S.recipes[curRec].ing).forEach(x=>S.shop.push({t:x,d:false}));save();drawShop();show('shop')}
+
+/* Music: free Radio Browser directory */
+const audio=$('audio');let cur=null;
+function play(st){cur=st;audio.src=st.url;audio.play().catch(()=>{$('playing').textContent='Could not play '+st.name+'. Try another station.'});$('playing').textContent='▶ '+st.name;$('nowPlaying').textContent=st.name;$('playBtn').textContent='⏸ Pause'}
+function togglePlay(){if(!cur)return;if(audio.paused){audio.play();$('playBtn').textContent='⏸ Pause';$('nowPlaying').textContent=cur.name}else{audio.pause();$('playBtn').textContent='▶ Play';$('nowPlaying').textContent=''}}
+let found=[];
+async function findRadio(){const q=$('radIn').value.trim();if(!q)return;$('radList').innerHTML='<p class="mute">Searching…</p>';
+ try{const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&order=clickcount&reverse=true&name='+encodeURIComponent(q));found=(await r.json()).map(s=>({name:s.name.trim(),url:s.url_resolved})).filter(s=>s.url.startsWith('https'));
+  if(!found.length){const r2=await fetch('https://de1.api.radio-browser.info/json/stations/search?limit=15&hidebroken=true&order=clickcount&reverse=true&tag='+encodeURIComponent(q.toLowerCase()));found=(await r2.json()).map(s=>({name:s.name.trim(),url:s.url_resolved})).filter(s=>s.url.startsWith('https'))}
+  $('radList').innerHTML=found.map((s,i)=>`<li><div class="t" onclick="play(found[${i}])">▶ ${esc(s.name)}</div><button class="ghost" onclick="S.favs.push(found[${i}]);save();drawFavs()">☆ Save</button></li>`).join('')||'<p class="mute">Nothing found. Try another name.</p>'
+ }catch(e){$('radList').innerHTML='<p class="mute">Could not search. Is the internet on?</p>'}}
+function drawFavs(){$('favList').innerHTML=S.favs.map((s,i)=>`<li><div class="t" onclick="play(S.favs[${i}])">▶ ${esc(s.name)}</div><button class="x" onclick="S.favs.splice(${i},1);save();drawFavs()">✕</button></li>`).join('')||'<p class="mute">Search below and tap ☆ Save to keep a station here.</p>'}
+
+/* Timers (kept even if the page is reloaded) */
+let actx;
+function beep(){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.4,actx.currentTime);o.start();o.stop(actx.currentTime+.4)}catch(e){}}
+function addTimer(m){if(!m||m<=0)return;actx=actx||new AudioContext();S.timers.push({n:$('tName').value.trim()||m+' min',end:Date.now()+m*60000});$('tName').value='';$('tMin').value='';save();drawTimers()}
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+let ringing=false;
+function drawTimers(){const now=Date.now();ringing=false;
+ $('timerGrid').innerHTML=S.timers.map((t,i)=>{const left=t.end-now;if(left<=0)ringing=true;return `<div class="card" style="${left<=0?'border-color:var(--warn)':''}"><b>${esc(t.n)}</b><div class="big" style="${left<=0?'color:var(--warn)':''}">${left<=0?'DONE!':fmt(left)}</div><div class="row"><button class="ghost" onclick="S.timers[${i}].end+=60000;save()">+1 min</button><button class="${left<=0?'danger':'ghost'}" onclick="S.timers.splice(${i},1);save();drawTimers()">${left<=0?'Stop':'Cancel'}</button></div></div>`}).join('')||'<p class="mute">Tap a button above to start a timer. You can run several at once.</p>';
+ $('bar').innerHTML=S.timers.map(t=>{const l=t.end-now;return `<span class="chip ${l>0?'ok':''}" onclick="show('timers')">⏲ ${esc(t.n)} ${l>0?fmt(l):'DONE!'}</span>`}).join('');
+ if(ringing&&now%2000<1000)beep()}
+
+/* Weather: free Open-Meteo service, no account needed */
+const WX={0:'☀️ Clear',1:'🌤 Mostly clear',2:'⛅ Partly cloudy',3:'☁️ Cloudy',45:'🌫 Fog',48:'🌫 Fog',51:'🌦 Drizzle',53:'🌦 Drizzle',55:'🌦 Drizzle',61:'🌧 Rain',63:'🌧 Rain',65:'🌧 Heavy rain',71:'🌨 Snow',73:'🌨 Snow',75:'❄️ Heavy snow',80:'🌦 Showers',81:'🌧 Showers',82:'⛈ Heavy showers',95:'⛈ Thunder',96:'⛈ Thunder',99:'⛈ Thunder'};
+async function setCity(){const q=$('city').value.trim();if(!q)return;try{const r=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).json();if(!r.results)return alertWx('Town not found. Check the spelling.');const c=r.results[0];S.city={name:c.name,lat:c.latitude,lon:c.longitude};save();loadWx(true)}catch(e){alertWx('Could not reach the weather service.')}}
+function alertWx(m){$('wxDays').innerHTML='<p class="mute">'+m+'</p>'}
+async function loadWx(full){if(!S.city)return;$('city').value=S.city.name;try{const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${S.city.lat}&longitude=${S.city.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`)).json();
+ $('wx').innerHTML=`<b>${Math.round(w.current.temperature_2m)}°</b> ${WX[w.current.weather_code]||''}<br><small>${esc(S.city.name)}</small>`;
+ if(full)$('wxDays').innerHTML=w.daily.time.map((d,i)=>`<div class="card"><b>${i?new Date(d).toLocaleDateString([], {weekday:'long'}):'Today'}</b><div style="font-size:30px">${WX[w.daily.weather_code[i]]||''}</div><div style="font-size:26px">${Math.round(w.daily.temperature_2m_max[i])}° / ${Math.round(w.daily.temperature_2m_min[i])}°</div><div class="mute">Rain chance ${w.daily.precipitation_probability_max[i]??0}%</div></div>`).join('')}catch(e){}}
+setInterval(()=>loadWx(false),30*60000);
+
+/* Converter */
+function conv(){const v=+$('cvIn').value,u=$('cvU').value,o=[];const r=n=>Math.round(n*10)/10;
+ if(u==='C')o.push(r(v*9/5+32)+' °F',gas(v)); else if(u==='F')o.push(r((v-32)*5/9)+' °C',gas((v-32)*5/9));
+ else{const g={cup:125,g:1,oz:28.35,lb:453.6}[u],ml={cup:240,ml:1,tbsp:15,tsp:5}[u];
+  if(g)o.push(r(v*g)+' g',r(v*g/28.35)+' oz',r(v*g/453.6)+' lb',r(v*g/125)+' cups (flour)');
+  if(ml)o.push(r(v*ml)+' ml',r(v*ml/240)+' cups',r(v*ml/15)+' tbsp',r(v*ml/5)+' tsp')}
+ $('cvOut').innerHTML=o.join('<br>')}
+function gas(c){const m=[[140,1],[150,2],[170,3],[180,4],[190,5],[200,6],[220,7],[230,8],[240,9]];let b=m[0];m.forEach(x=>{if(Math.abs(x[0]-c)<Math.abs(b[0]-c))b=x});return 'Gas mark '+b[1]}
+
+/* Keep screen on */
+let wake=null,wantWake=false;
+async function getWake(){try{wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>{wake=null}}catch(e){wantWake=false;$('wakeLbl').textContent='Not supported here'}}
+async function toggleWake(){wantWake=!wantWake;if(wantWake)await getWake();else if(wake){await wake.release()}if($('wakeLbl').textContent!=='Not supported here')$('wakeLbl').textContent=wantWake?'Screen stays on ✓':'Keep screen on'}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantWake&&!wake)getWake()});
+
+$('noteTxt').value=S.note;drawShop();drawRecipes();drawFavs();conv();tick();loadWx(false);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
