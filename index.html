@@ -43,17 +43,22 @@ header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgb
 @keyframes fl{50%{opacity:.6}}
 main{padding:14px}
 /* widget grid */
-#home{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);grid-auto-rows:var(--row);gap:12px}
+#home{display:grid;touch-action:pan-y;grid-template-columns:repeat(var(--cols,3),1fr);grid-auto-rows:var(--row);gap:12px}
 .w{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;overflow:hidden;position:relative;backdrop-filter:blur(6px)}
 .w h3{margin:0 0 8px;font-size:22px;display:flex;align-items:center;gap:8px;cursor:pointer}
 .w h3 small{margin-left:auto;color:var(--mute);font-weight:400;font-size:16px}
 .w .body{flex:1;overflow:auto;min-height:0}
 .w.big{align-items:center;justify-content:center;cursor:pointer;font-size:24px;font-weight:600;gap:6px}
 .w.big span{font-size:56px;line-height:1}
-.edit{display:none;position:absolute;inset:0;background:rgba(0,0,0,.78);flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:8px;border-radius:20px}
-.editing .edit{display:flex}
-.edit button{min-height:44px;padding:6px 12px;font-size:16px}
-.edit p{width:100%;text-align:center;margin:0;font-weight:700}
+.editing{grid-auto-flow:dense}
+.editing .w{outline:3px dashed var(--acc);outline-offset:-3px;touch-action:none;animation:wig .25s infinite alternate}
+.editing .w *{pointer-events:none}
+@keyframes wig{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+.w.drag{opacity:.55;animation:none}
+.rs,.hx{display:none;position:absolute;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;pointer-events:auto!important;z-index:2}
+.editing .rs,.editing .hx{display:flex}
+.rs{right:2px;bottom:2px;width:54px;height:54px;background:var(--acc);font-size:26px;cursor:nwse-resize}
+.hx{right:8px;top:8px;width:44px;height:44px;background:var(--warn);font-size:20px}
 /* lists */
 ul.list{list-style:none;padding:0;margin:0}
 ul.list li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:21px}
@@ -141,7 +146,7 @@ li.done .box{background:var(--acc);color:#fff}
         <div class="row">Sections across <select id="colPick" onchange="S.cols=+this.value;save();applyLook()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
         <div class="row">Tile height <select id="rowPick" onchange="S.rowH=+this.value;save();applyLook()"><option value="110">Small</option><option value="150">Medium</option><option value="200">Large</option></select></div>
         <div class="row"><button onclick="editLayout(true)">✏️ Move &amp; resize widgets</button></div>
-        <p class="mute">In move &amp; resize mode, each widget gets buttons to move it, change its width and height, or hide it.</p>
+        <p class="mute">Or just tap and hold any widget on the home screen. Then drag a widget to move it, drag its green ⤡ corner to resize it, or tap the red ✕ to hide it.</p>
         <div id="hiddenW"></div>
       </div>
     </div>
@@ -191,10 +196,31 @@ function wBody(id){
 function drawHome(){if(!$('home').classList.contains('on'))return;const h=$('home');const focus=document.activeElement&&h.contains(document.activeElement);if(focus)return;
  h.classList.toggle('editing',editing);
  h.innerHTML=S.widgets.map((w,i)=>{const b=wBody(w.id);const st=`grid-column:span ${Math.min(w.w,S.cols)};grid-row:span ${w.h}`;
-  const ed=`<div class="edit"><p>${b.t||'🎧 Spotify'}</p><button class="ghost" onclick="mv(${i},-1)">◀ Move</button><button class="ghost" onclick="mv(${i},1)">Move ▶</button><button class="ghost" onclick="sz(${i},'w',-1)">Narrower</button><button class="ghost" onclick="sz(${i},'w',1)">Wider</button><button class="ghost" onclick="sz(${i},'h',-1)">Shorter</button><button class="ghost" onclick="sz(${i},'h',1)">Taller</button><button class="danger" onclick="hideW(${i})">Hide</button></div>`;
-  if(b.big)return `<div class="w big" style="${st}" onclick="${editing?'':b.click}">${b.html}${ed}</div>`;
-  return `<div class="w" style="${st}"><h3 ${b.open?`onclick="show('${b.open}')"`:''}>${b.t}<small>${b.sub??''}${b.open?' ›':''}</small></h3><div class="body">${b.html}</div>${ed}</div>`}).join('');
+  const ed=`<div class="hx" data-hide="${i}">✕</div><div class="rs" data-rs="${i}">⤡</div>`;
+  if(b.big)return `<div class="w big" data-i="${i}" style="${st}" onclick="${editing?'':b.click}">${b.html}${ed}</div>`;
+  return `<div class="w" data-i="${i}" style="${st}"><h3 ${b.open?`onclick="show('${b.open}')"`:''}>${b.t}<small>${b.sub??''}${b.open?' ›':''}</small></h3><div class="body">${b.html}</div>${ed}</div>`}).join('');
  if(S.widgets.some(w=>w.id==='convert'))conv()}
+/* Tap and hold to arrange; drag to move; drag the corner to resize (like Android widgets) */
+const home=$('home');let hold=null,act=null;
+home.addEventListener('contextmenu',e=>e.preventDefault());
+home.addEventListener('pointerdown',e=>{
+ if(!editing){const t=e.target;if(t.closest('input,textarea'))return;const sx=e.clientX,sy=e.clientY;
+  hold={sx,sy,timer:setTimeout(()=>{hold=null;navigator.vibrate&&navigator.vibrate(40);editLayout(true)},600)};return}
+ const hx=e.target.closest('.hx');if(hx){hideW(+hx.dataset.hide);return}
+ const rs=e.target.closest('.rs'),w=e.target.closest('.w');if(!w)return;
+ e.preventDefault();home.setPointerCapture(e.pointerId);const i=+(rs?rs.dataset.rs:w.dataset.i);
+ const gap=12,cw=(home.clientWidth-gap*(S.cols-1))/S.cols+gap,ch=S.rowH+gap;
+ act={rs:!!rs,i,sx:e.clientX,sy:e.clientY,w0:S.widgets[i].w,h0:S.widgets[i].h,cw,ch};w.classList.add('drag')});
+home.addEventListener('pointermove',e=>{
+ if(hold){if(Math.abs(e.clientX-hold.sx)+Math.abs(e.clientY-hold.sy)>12){clearTimeout(hold.timer);hold=null}return}
+ if(!act)return;const W=S.widgets[act.i];
+ if(act.rs){const nw=Math.max(1,Math.min(S.cols,Math.round(act.w0+(e.clientX-act.sx)/act.cw))),nh=Math.max(1,Math.min(6,Math.round(act.h0+(e.clientY-act.sy)/act.ch)));
+  if(nw!==W.w||nh!==W.h){W.w=nw;W.h=nh;drawHome();mark()}return}
+ const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#home .w');
+ if(t&&+t.dataset.i!==act.i){const j=+t.dataset.i;const [m]=S.widgets.splice(act.i,1);S.widgets.splice(j,0,m);act.i=j;drawHome();mark()}});
+const endP=()=>{if(hold){clearTimeout(hold.timer);hold=null}if(act){act=null;save();drawHome()}};
+home.addEventListener('pointerup',endP);home.addEventListener('pointercancel',endP);
+function mark(){const w=home.querySelector(`.w[data-i="${act.i}"]`);w&&w.classList.add('drag')}
 function mv(i,d){const j=i+d;if(j<0||j>=S.widgets.length)return;[S.widgets[i],S.widgets[j]]=[S.widgets[j],S.widgets[i]];save();drawHome()}
 function sz(i,k,d){const w=S.widgets[i];w[k]=Math.max(1,Math.min(k==='w'?S.cols:5,w[k]+d));save();drawHome()}
 function hideW(i){S.hidden.push(S.widgets[i].id);S.widgets.splice(i,1);save();drawHome()}
